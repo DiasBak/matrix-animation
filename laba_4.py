@@ -98,3 +98,38 @@ def mul_steps(a, b):
             parts = [f'{a[i][k]}*{b[k][j]}' for k in range(len(b))]
             value = sum(a[i][k] * b[k][j] for k in range(len(b)))
             yield i, j, value, f'C[{i+1}][{j+1}] = ' + ' + '.join(parts) + f' = {value}'
+
+
+# ===== Часть 3. Транспонированная и обратная матрицы =====
+# Обратная матрица строится через алгебраические дополнения: A^-1[i][j] = A_ji / det(A).
+
+def minor(m, row, col):
+    return [r[:col] + r[col + 1:] for k, r in enumerate(m) if k != row]
+
+
+def determinant(m):
+    if len(m) == 1:
+        return m[0][0]
+    if len(m) == 2:
+        return m[0][0] * m[1][1] - m[0][1] * m[1][0]
+    return sum((-1) ** j * m[0][j] * determinant(minor(m, 0, j)) for j in range(len(m)))
+
+
+def transpose_steps(a):
+    for i in range(len(a[0])):
+        for j in range(len(a)):
+            yield i, j, a[j][i], f'T[{i+1}][{j+1}] = A[{j+1}][{i+1}] = {a[j][i]}'
+
+
+def inverse_steps(a):
+    n = len(a)
+    if any(len(row) != n for row in a):
+        raise ValueError('Обратная матрица есть только у квадратной матрицы')
+    det = determinant(a)
+    if det == 0:
+        raise ValueError('Определитель равен 0 — обратной матрицы нет')
+    for i in range(n):
+        for j in range(n):
+            cof = (-1) ** (i + j) * determinant(minor(a, j, i)) if n > 1 else 1
+            value = round(cof / det, 3)
+            yield i, j, value, f'A^-1[{i+1}][{j+1}] = A{j+1}{i+1} / det = {cof} / {det} = {value}'
