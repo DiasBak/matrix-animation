@@ -98,3 +98,54 @@ def mul_steps(a, b):
             parts = [f'{a[i][k]}*{b[k][j]}' for k in range(len(b))]
             value = sum(a[i][k] * b[k][j] for k in range(len(b)))
             yield i, j, value, f'C[{i+1}][{j+1}] = ' + ' + '.join(parts) + f' = {value}'
+
+
+# ===== Часть 4. Меню и запуск =====
+
+DEMO_A = [[2, 1, 3], [0, 4, 1], [5, 2, 0]]
+DEMO_B = [[1, 0, 2], [3, 1, 4], [2, 5, 1]]
+
+
+def read_matrix(name):
+    rows = int(input(f'Число строк матрицы {name}: '))
+    print(f'Введите строки матрицы {name} через пробел:')
+    return [[float(x) if '.' in x else int(x) for x in input(f'  строка {i+1}: ').split()]
+            for i in range(rows)]
+
+
+def main():
+    print('Анимация операций над матрицами')
+    use_demo = input('Взять готовые матрицы 3x3? (д/н): ').strip().lower() != 'н'
+    a = DEMO_A if use_demo else read_matrix('A')
+    b = DEMO_B if use_demo else read_matrix('B')
+    delay = float(input('Задержка между шагами, сек (например 0.8): ') or 0.8)
+
+    menu = {
+        '1': ('Сложение A + B', lambda: (add_steps(a, b), len(a), len(a[0]), [('A', a), ('B', b)])),
+        '2': ('Вычитание A - B', lambda: (sub_steps(a, b), len(a), len(a[0]), [('A', a), ('B', b)])),
+        '3': ('Умножение A * B', lambda: (mul_steps(a, b), len(a), len(b[0]), [('A', a), ('B', b)])),
+        '4': ('Транспонирование A', lambda: (transpose_steps(a), len(a[0]), len(a), [('A', a)])),
+        '5': ('Обратная матрица A', lambda: (inverse_steps(a), len(a), len(a), [('A', a)])),
+    }
+    while True:
+        print()
+        for key, (title, _) in menu.items():
+            print(f'{key}. {title}')
+        print('0. Выход')
+        choice = input('Выберите операцию: ').strip()
+        if choice == '0':
+            break
+        if choice not in menu:
+            print('Нет такого пункта')
+            continue
+        title, make = menu[choice]
+        try:
+            steps, rows, cols, sources = make()
+            animate(title, sources, steps, rows, cols, delay)
+        except ValueError as err:
+            print('Ошибка:', err)
+        input('\nEnter — вернуться в меню')
+
+
+if __name__ == '__main__':
+    main()
