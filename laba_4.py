@@ -64,3 +64,37 @@ def animate(title, sources, steps, rows, cols, delay=0.8):
     print(render(title, sources + [('Результат', result)]))
     print('\nГотово.')
     return result
+
+
+# ===== Часть 2. Сложение, вычитание и умножение матриц =====
+# Функции-генераторы: по одному шагу возвращают (строка, столбец, значение, пояснение).
+
+def check_same_size(a, b):
+    if len(a) != len(b) or len(a[0]) != len(b[0]):
+        raise ValueError('Матрицы должны быть одного размера')
+
+
+def add_steps(a, b):
+    check_same_size(a, b)
+    for i in range(len(a)):
+        for j in range(len(a[0])):
+            value = a[i][j] + b[i][j]
+            yield i, j, value, f'C[{i+1}][{j+1}] = {a[i][j]} + {b[i][j]} = {value}'
+
+
+def sub_steps(a, b):
+    check_same_size(a, b)
+    for i in range(len(a)):
+        for j in range(len(a[0])):
+            value = a[i][j] - b[i][j]
+            yield i, j, value, f'C[{i+1}][{j+1}] = {a[i][j]} - {b[i][j]} = {value}'
+
+
+def mul_steps(a, b):
+    if len(a[0]) != len(b):
+        raise ValueError('Число столбцов A должно равняться числу строк B')
+    for i in range(len(a)):
+        for j in range(len(b[0])):
+            parts = [f'{a[i][k]}*{b[k][j]}' for k in range(len(b))]
+            value = sum(a[i][k] * b[k][j] for k in range(len(b)))
+            yield i, j, value, f'C[{i+1}][{j+1}] = ' + ' + '.join(parts) + f' = {value}'
